@@ -54,6 +54,7 @@ Each environment can point to different B2 buckets with customized CORS and cach
 
 1. Clone the repository.
 2. Install dependencies:
+
    ```
    bun install
    ```
