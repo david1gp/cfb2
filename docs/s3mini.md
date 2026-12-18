@@ -94,26 +94,26 @@ mv example.env .env
 ## Quick Start
 
 ```typescript
-import { S3mini } from 's3mini';
+import { S3mini } from "s3mini"
 
 const s3 = new S3mini({
   accessKeyId: process.env.S3_ACCESS_KEY,
   secretAccessKey: process.env.S3_SECRET_KEY,
-  endpoint: 'https://bucket.region.r2.cloudflarestorage.com',
-  region: 'auto',
-});
+  endpoint: "https://bucket.region.r2.cloudflarestorage.com",
+  region: "auto",
+})
 
 // Upload (auto-selects single PUT or multipart based on size)
-await s3.putAnyObject('photos/vacation.jpg', fileBuffer, 'image/jpeg');
+await s3.putAnyObject("photos/vacation.jpg", fileBuffer, "image/jpeg")
 
 // Download
-const data = await s3.getObject('photos/vacation.jpg');
+const data = await s3.getObject("photos/vacation.jpg")
 
 // List
-const objects = await s3.listObjects('/', 'photos/');
+const objects = await s3.listObjects("/", "photos/")
 
 // Delete
-await s3.deleteObject('photos/vacation.jpg');
+await s3.deleteObject("photos/vacation.jpg")
 ```
 
 ## Configuration
@@ -132,21 +132,21 @@ const s3 = new S3mini({
   requestAbortTimeout: number, // Timeout in ms (undefined = no timeout)
   logger: Logger, // Custom logger with info/warn/error methods
   fetch: typeof fetch, // Custom fetch implementation
-});
+})
 ```
 
 **Endpoint formats:**
 
 ```typescript
 // Path-style (bucket in path)
-'https://s3.us-east-1.amazonaws.com/my-bucket';
+"https://s3.us-east-1.amazonaws.com/my-bucket"
 
 // Virtual-hosted-style (bucket in subdomain)
-'https://my-bucket.s3.us-east-1.amazonaws.com';
+"https://my-bucket.s3.us-east-1.amazonaws.com"
 
 // Provider-specific
-'https://my-bucket.nyc3.digitaloceanspaces.com';
-'https://account-id.r2.cloudflarestorage.com/my-bucket';
+"https://my-bucket.nyc3.digitaloceanspaces.com"
+"https://account-id.r2.cloudflarestorage.com/my-bucket"
 ```
 
 ---
@@ -175,21 +175,21 @@ const etag = response.headers.get('etag');
 
 ```typescript
 // String content
-await s3.putObject('config.json', JSON.stringify({ key: 'value' }), 'application/json');
+await s3.putObject("config.json", JSON.stringify({ key: "value" }), "application/json")
 
 // Buffer/Uint8Array
-const buffer = await fs.readFile('image.png');
-await s3.putObject('images/photo.png', buffer, 'image/png');
+const buffer = await fs.readFile("image.png")
+await s3.putObject("images/photo.png", buffer, "image/png")
 
 // Blob (browser File API or Node 18+)
-const blob = new Blob(['Hello'], { type: 'text/plain' });
-await s3.putObject('hello.txt', blob, 'text/plain');
+const blob = new Blob(["Hello"], { type: "text/plain" })
+await s3.putObject("hello.txt", blob, "text/plain")
 
 // With custom headers
-await s3.putObject('data.bin', buffer, 'application/octet-stream', undefined, {
-  'x-amz-meta-author': 'john',
-  'x-amz-meta-version': '1.0',
-});
+await s3.putObject("data.bin", buffer, "application/octet-stream", undefined, {
+  "x-amz-meta-author": "john",
+  "x-amz-meta-version": "1.0",
+})
 ```
 
 ### putAnyObject — Smart Upload (Recommended)
@@ -219,19 +219,19 @@ const response = await s3.putAnyObject(
 
 ```typescript
 // Small file — uses single PUT internally
-await s3.putAnyObject('small.txt', 'Hello World');
+await s3.putAnyObject("small.txt", "Hello World")
 
 // Large file — automatically uses multipart
-const largeBuffer = await fs.readFile('video.mp4'); // 500MB
-await s3.putAnyObject('videos/movie.mp4', largeBuffer, 'video/mp4');
+const largeBuffer = await fs.readFile("video.mp4") // 500MB
+await s3.putAnyObject("videos/movie.mp4", largeBuffer, "video/mp4")
 
 // Blob (zero-copy slicing for memory efficiency)
-const file = new File([largeArrayBuffer], 'data.bin');
-await s3.putAnyObject('uploads/data.bin', file);
+const file = new File([largeArrayBuffer], "data.bin")
+await s3.putAnyObject("uploads/data.bin", file)
 
 // ReadableStream (uploads as data arrives)
-const stream = fs.createReadStream('huge-file.dat');
-await s3.putAnyObject('backups/data.dat', Readable.toWeb(stream));
+const stream = fs.createReadStream("huge-file.dat")
+await s3.putAnyObject("backups/data.dat", Readable.toWeb(stream))
 ```
 
 **Memory efficiency with Blobs:**
@@ -240,14 +240,14 @@ For large files, using `Blob` or `File` is more memory-efficient than `Uint8Arra
 
 ```typescript
 // ❌ Loads entire file into memory
-const buffer = await fs.readFile('large-video.mp4');
-await s3.putAnyObject('video.mp4', buffer);
+const buffer = await fs.readFile("large-video.mp4")
+await s3.putAnyObject("video.mp4", buffer)
 
 // ✅ Zero-copy slicing — only reads data when uploading each part
-const file = Bun.file('large-video.mp4'); // Bun
+const file = Bun.file("large-video.mp4") // Bun
 // or
-const blob = new Blob([await fs.readFile('large-video.mp4')]); // Node
-await s3.putAnyObject('video.mp4', file);
+const blob = new Blob([await fs.readFile("large-video.mp4")]) // Node
+await s3.putAnyObject("video.mp4", file)
 ```
 
 ### Manual Multipart Upload
@@ -286,48 +286,48 @@ console.log('Final ETag:', result.etag);
 **Parallel uploads with progress:**
 
 ```typescript
-import { runInBatches } from 's3mini';
+import { runInBatches } from "s3mini"
 
-const PART_SIZE = 8 * 1024 * 1024; // 8MB
-const CONCURRENCY = 6;
+const PART_SIZE = 8 * 1024 * 1024 // 8MB
+const CONCURRENCY = 6
 
 async function uploadWithProgress(key: string, data: Uint8Array) {
-  const uploadId = await s3.getMultipartUploadId(key);
-  const totalParts = Math.ceil(data.byteLength / PART_SIZE);
-  let completed = 0;
+  const uploadId = await s3.getMultipartUploadId(key)
+  const totalParts = Math.ceil(data.byteLength / PART_SIZE)
+  let completed = 0
 
   const tasks = Array.from({ length: totalParts }, (_, i) => async () => {
-    const start = i * PART_SIZE;
-    const end = Math.min(start + PART_SIZE, data.byteLength);
-    const part = await s3.uploadPart(key, uploadId, data.subarray(start, end), i + 1);
-    completed++;
-    console.log(`Progress: ${((completed / totalParts) * 100).toFixed(1)}%`);
-    return part;
-  });
+    const start = i * PART_SIZE
+    const end = Math.min(start + PART_SIZE, data.byteLength)
+    const part = await s3.uploadPart(key, uploadId, data.subarray(start, end), i + 1)
+    completed++
+    console.log(`Progress: ${((completed / totalParts) * 100).toFixed(1)}%`)
+    return part
+  })
 
-  const results = await runInBatches(tasks, CONCURRENCY);
+  const results = await runInBatches(tasks, CONCURRENCY)
   const parts = results
-    .filter((r): r is PromiseFulfilledResult => r.status === 'fulfilled')
-    .map(r => r.value)
-    .sort((a, b) => a.partNumber - b.partNumber);
+    .filter((r): r is PromiseFulfilledResult => r.status === "fulfilled")
+    .map((r) => r.value)
+    .sort((a, b) => a.partNumber - b.partNumber)
 
-  return s3.completeMultipartUpload(key, uploadId, parts);
+  return s3.completeMultipartUpload(key, uploadId, parts)
 }
 ```
 
 **Abort an incomplete upload:**
 
 ```typescript
-await s3.abortMultipartUpload(key, uploadId);
+await s3.abortMultipartUpload(key, uploadId)
 ```
 
 **List pending multipart uploads:**
 
 ```typescript
-const pending = await s3.listMultipartUploads();
+const pending = await s3.listMultipartUploads()
 // Clean up orphaned uploads
 for (const upload of pending.Upload || []) {
-  await s3.abortMultipartUpload(upload.Key, upload.UploadId);
+  await s3.abortMultipartUpload(upload.Key, upload.UploadId)
 }
 ```
 
@@ -337,28 +337,28 @@ for (const upload of pending.Upload || []) {
 
 ```typescript
 // As string
-const text = await s3.getObject('file.txt');
+const text = await s3.getObject("file.txt")
 
 // As ArrayBuffer
-const buffer = await s3.getObjectArrayBuffer('image.png');
+const buffer = await s3.getObjectArrayBuffer("image.png")
 
 // As JSON (auto-parsed)
-const data = await s3.getObjectJSON('config.json');
+const data = await s3.getObjectJSON("config.json")
 
 // Full Response object (for headers, streaming)
-const response = await s3.getObjectResponse('video.mp4');
-const stream = response.body; // ReadableStream
+const response = await s3.getObjectResponse("video.mp4")
+const stream = response.body // ReadableStream
 
 // With ETag for caching
-const { etag, data } = await s3.getObjectWithETag('file.txt');
+const { etag, data } = await s3.getObjectWithETag("file.txt")
 
 // Range request (partial download)
 const response = await s3.getObjectRaw(
-  'large-file.bin',
+  "large-file.bin",
   false, // wholeFile: false for range request
   0, // rangeFrom
   1024 * 1024, // rangeTo (first 1MB)
-);
+)
 ```
 
 ---
@@ -367,37 +367,37 @@ const response = await s3.getObjectRaw(
 
 ```typescript
 // List all objects (auto-paginates)
-const objects = await s3.listObjects();
+const objects = await s3.listObjects()
 
 // With prefix filter (list "folder")
-const photos = await s3.listObjects('/', 'photos/');
+const photos = await s3.listObjects("/", "photos/")
 
 // With max keys limit
-const first100 = await s3.listObjects('/', '', 100);
+const first100 = await s3.listObjects("/", "", 100)
 
 // Manual pagination
-let token: string | undefined;
+let token: string | undefined
 do {
   const { objects, nextContinuationToken } = await s3.listObjectsPaged(
-    '/', // delimiter
-    'uploads/', // prefix
+    "/", // delimiter
+    "uploads/", // prefix
     100, // maxKeys per page
     token, // continuation token
-  );
-  console.log(objects);
-  token = nextContinuationToken;
-} while (token);
+  )
+  console.log(objects)
+  token = nextContinuationToken
+} while (token)
 ```
 
 **Response shape:**
 
 ```typescript
 interface ListObject {
-  Key: string;
-  Size: number;
-  LastModified: Date;
-  ETag: string;
-  StorageClass: string;
+  Key: string
+  Size: number
+  LastModified: Date
+  ETag: string
+  StorageClass: string
 }
 ```
 
@@ -407,11 +407,11 @@ interface ListObject {
 
 ```typescript
 // Single object
-const deleted = await s3.deleteObject('file.txt'); // boolean
+const deleted = await s3.deleteObject("file.txt") // boolean
 
 // Multiple objects (batched, max 1000 per request)
-const keys = ['a.txt', 'b.txt', 'c.txt'];
-const results = await s3.deleteObjects(keys); // boolean[] in same order
+const keys = ["a.txt", "b.txt", "c.txt"]
+const results = await s3.deleteObjects(keys) // boolean[] in same order
 ```
 
 ---
@@ -422,33 +422,33 @@ Server-side copy (no data transfer through client):
 
 ```typescript
 // Copy within same bucket
-const result = await s3.copyObject('source.txt', 'backup/source.txt');
+const result = await s3.copyObject("source.txt", "backup/source.txt")
 
 // Copy with new metadata
-await s3.copyObject('report.pdf', 'archive/report.pdf', {
-  metadataDirective: 'REPLACE',
+await s3.copyObject("report.pdf", "archive/report.pdf", {
+  metadataDirective: "REPLACE",
   metadata: {
-    'archived-at': new Date().toISOString(),
+    "archived-at": new Date().toISOString(),
   },
-  contentType: 'application/pdf',
-});
+  contentType: "application/pdf",
+})
 
 // Move (copy + delete source)
-await s3.moveObject('temp/upload.tmp', 'files/document.pdf');
+await s3.moveObject("temp/upload.tmp", "files/document.pdf")
 ```
 
 **Options:**
 
 ```typescript
 interface CopyObjectOptions {
-  metadataDirective?: 'COPY' | 'REPLACE';
-  metadata?: Record;
-  contentType?: string;
-  storageClass?: string;
-  taggingDirective?: 'COPY' | 'REPLACE';
-  sourceSSECHeaders?: SSECHeaders;
-  destinationSSECHeaders?: SSECHeaders;
-  additionalHeaders?: AWSHeaders;
+  metadataDirective?: "COPY" | "REPLACE"
+  metadata?: Record
+  contentType?: string
+  storageClass?: string
+  taggingDirective?: "COPY" | "REPLACE"
+  sourceSSECHeaders?: SSECHeaders
+  destinationSSECHeaders?: SSECHeaders
+  additionalHeaders?: AWSHeaders
 }
 ```
 
@@ -460,19 +460,19 @@ Use If-\* headers to avoid unnecessary transfers:
 
 ```typescript
 // Only download if changed (returns null if ETag matches)
-const data = await s3.getObject('file.txt', {
-  'if-none-match': '"abc123"',
-});
+const data = await s3.getObject("file.txt", {
+  "if-none-match": '"abc123"',
+})
 
 // Only download if modified since date
-const data = await s3.getObject('file.txt', {
-  'if-modified-since': 'Wed, 21 Oct 2024 07:28:00 GMT',
-});
+const data = await s3.getObject("file.txt", {
+  "if-modified-since": "Wed, 21 Oct 2024 07:28:00 GMT",
+})
 
 // Check existence with conditions
-const exists = await s3.objectExists('file.txt', {
-  'if-match': '"abc123"',
-}); // null if ETag mismatch, true/false otherwise
+const exists = await s3.objectExists("file.txt", {
+  "if-match": '"abc123"',
+}) // null if ETag mismatch, true/false otherwise
 ```
 
 ---
@@ -483,26 +483,26 @@ Customer-provided encryption keys (tested on Cloudflare R2):
 
 ```typescript
 const ssecHeaders = {
-  'x-amz-server-side-encryption-customer-algorithm': 'AES256',
-  'x-amz-server-side-encryption-customer-key': base64Key,
-  'x-amz-server-side-encryption-customer-key-md5': base64KeyMd5,
-};
+  "x-amz-server-side-encryption-customer-algorithm": "AES256",
+  "x-amz-server-side-encryption-customer-key": base64Key,
+  "x-amz-server-side-encryption-customer-key-md5": base64KeyMd5,
+}
 
 // Upload encrypted
-await s3.putObject('secret.dat', data, 'application/octet-stream', ssecHeaders);
+await s3.putObject("secret.dat", data, "application/octet-stream", ssecHeaders)
 
 // Download encrypted (must provide same key)
-const decrypted = await s3.getObject('secret.dat', {}, ssecHeaders);
+const decrypted = await s3.getObject("secret.dat", {}, ssecHeaders)
 
 // Copy encrypted object
-await s3.copyObject('secret.dat', 'backup/secret.dat', {
+await s3.copyObject("secret.dat", "backup/secret.dat", {
   sourceSSECHeaders: {
-    'x-amz-copy-source-server-side-encryption-customer-algorithm': 'AES256',
-    'x-amz-copy-source-server-side-encryption-customer-key': base64Key,
-    'x-amz-copy-source-server-side-encryption-customer-key-md5': base64KeyMd5,
+    "x-amz-copy-source-server-side-encryption-customer-algorithm": "AES256",
+    "x-amz-copy-source-server-side-encryption-customer-key": base64Key,
+    "x-amz-copy-source-server-side-encryption-customer-key-md5": base64KeyMd5,
   },
   destinationSSECHeaders: ssecHeaders,
-});
+})
 ```
 
 ---
@@ -573,16 +573,16 @@ const clean = sanitizeETag('"abc123"'); // 'abc123'
 ## Error Handling
 
 ```typescript
-import { S3ServiceError, S3NetworkError } from 's3mini';
+import { S3ServiceError, S3NetworkError } from "s3mini"
 
 try {
-  await s3.getObject('missing.txt');
+  await s3.getObject("missing.txt")
 } catch (err) {
   if (err instanceof S3ServiceError) {
-    console.error(`S3 error ${err.status}: ${err.serviceCode}`);
-    console.error('Response body:', err.body);
+    console.error(`S3 error ${err.status}: ${err.serviceCode}`)
+    console.error("Response body:", err.body)
   } else if (err instanceof S3NetworkError) {
-    console.error(`Network error: ${err.code}`); // ENOTFOUND, ETIMEDOUT, etc.
+    console.error(`Network error: ${err.code}`) // ENOTFOUND, ETIMEDOUT, etc.
   }
 }
 ```
@@ -606,12 +606,12 @@ export default {
       accessKeyId: env.R2_ACCESS_KEY,
       secretAccessKey: env.R2_SECRET_KEY,
       endpoint: env.R2_ENDPOINT,
-    });
+    })
 
-    const data = await s3.getObject('hello.txt');
-    return new Response(data);
+    const data = await s3.getObject("hello.txt")
+    return new Response(data)
   },
-};
+}
 ```
 
 ---

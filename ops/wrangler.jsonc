@@ -8,46 +8,46 @@
   "vars": {
     "PUBLIC_BUCKET_BASE_URL": "https://dcc-astro-media.s3.eu-central-003.backblazeb2.com",
     "CORS_ALLOW_ORIGIN": "*",
-    "CORS_MAX_AGE": "300",
+    "CORS_MAX_AGE": "300"
   },
   "routes": [
     {
       "pattern": "storage-astro.leg.tj",
       "zone_name": "leg.tj",
-      "custom_domain": true,
-    },
+      "custom_domain": true
+    }
   ],
   "observability": {
-    "enabled": true,
+    "enabled": true
   },
   "env": {
     "storage": {
       "vars": {
         "PUBLIC_BUCKET_BASE_URL": "https://dcc-storage.s3.eu-central-003.backblazeb2.com",
         "CORS_ALLOW_ORIGIN": "*",
-        "CORS_MAX_AGE": "300",
+        "CORS_MAX_AGE": "300"
       },
       "routes": [
         {
           "pattern": "storage.leg.tj",
           "zone_name": "leg.tj",
-          "custom_domain": true,
-        },
-      ],
+          "custom_domain": true
+        }
+      ]
     },
     "astro": {
       "vars": {
         "PUBLIC_BUCKET_BASE_URL": "https://dcc-astro-media.s3.eu-central-003.backblazeb2.com",
         "CORS_ALLOW_ORIGIN": "*",
-        "CORS_MAX_AGE": "300",
+        "CORS_MAX_AGE": "300"
       },
       "routes": [
         {
           "pattern": "storage-astro.leg.tj",
           "zone_name": "leg.tj",
-          "custom_domain": true,
-        },
-      ],
-    },
-  },
+          "custom_domain": true
+        }
+      ]
+    }
+  }
 }
