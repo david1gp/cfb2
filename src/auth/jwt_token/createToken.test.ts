@@ -19,7 +19,6 @@ async function createToken(uid: string, oid: string | null, secret: string, expi
 const secret = "super-secret-password"
 
 test("createToken (server)", async () => {
-  // require("dotenv").config({ path: ".env.development" })
   const uid = "abc"
   const created = await createToken(uid, null, secret, 3)
   expect(created).toBeString()
@@ -37,18 +36,15 @@ test("decodeToken (client): jwt_decode - fails", async () => {
 })
 
 test("verifyToken (server)", async () => {
-  // require("dotenv").config({ path: ".env.development" })
   const uid = "abc"
   const created = await createToken(uid, null, secret, 3)
 
   const encodedSecret = new TextEncoder().encode(secret)
   const verified = await jwtVerify(created, encodedSecret)
-  // console.log(verified)
   expect(verified.payload.sub).toEqual(uid)
 })
 
 test("verifyToken (server) - wrong secret", async () => {
-  // require("dotenv").config({ path: ".env.development" })
   const uid = "abc"
   const created = await createToken(uid, null, secret, 3)
   const encodedSecret = new TextEncoder().encode(`${secret}-wrong-secret-example`)

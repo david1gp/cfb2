@@ -16,7 +16,6 @@ export async function downloadHandler(c: HonoContext): Promise<Response> {
   const upstream = await fetch(targetUrl, {
     method: c.req.method,
     headers: {
-      // Forward useful conditional headers
       Range: c.req.header("Range") ?? "",
       "If-None-Match": c.req.header("If-None-Match") ?? "",
       "If-Modified-Since": c.req.header("If-Modified-Since") ?? "",
@@ -25,17 +24,14 @@ export async function downloadHandler(c: HonoContext): Promise<Response> {
   })
 
   if (!upstream.ok && upstream.status !== 304) {
-    // Let 304 pass through for caching
     if (upstream.status === 404) {
       return c.text("File not found", 404)
     }
     throw new Error(`Upstream status ${upstream.status}`)
   }
 
-  // Prepare clean response headers
   const headers = new Headers(upstream.headers)
 
-  // Apply cache & CORS from env
   const cacheControlResult = envHeaderCacheControlResult(c.env)
   const cacheControl = cacheControlResult.success ? cacheControlResult.data.trim() : ""
   if (cacheControl) {

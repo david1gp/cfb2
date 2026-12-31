@@ -22,10 +22,6 @@ export type B2ApiUploadContentProps = {
   sha1: string
 }
 
-/**
- * tutorial - https://www.backblaze.com/docs/cloud-storage-upload-files-with-the-native-api
- * api reference - https://www.backblaze.com/apidocs/b2-upload-file
- */
 export async function b2ApiUploadContent(
   uploadUrlData: B2UrlModel,
   info: B2ApiUploadContentProps,

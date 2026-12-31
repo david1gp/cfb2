@@ -8,18 +8,11 @@ export type B2UploadFileType = a.InferOutput<typeof b2UploadFileSchema>
 
 export const b2UploadFileSchema = a.object({
   fileId: a.string(),
-  // bucketId: a.string(),
-  // accountId: a.string(),
-  // action: a.string(),
   uploadTimestamp: a.number(),
 })
 
 const log = true
 
-/**
- * tutorial - https://www.backblaze.com/docs/cloud-storage-upload-files-with-the-native-api
- * api reference - https://www.backblaze.com/apidocs/b2-upload-file
- */
 export async function b2ApiUploadFile(
   uploadUrlData: B2UrlModel,
   info: B2ApiUploadFileProps,
@@ -32,7 +25,6 @@ export async function b2ApiUploadFile(
   if (enableLogging) console.log(op, "contentLength:", info.contentLength)
   if (enableLogging) console.log(op, "sha1:", info.sha1)
 
-  // const url = `${auth.apiUrl}/b2api/v2/b2_get_upload_url` + uploadFileUrl
   const url = uploadUrlData.uploadUrl
   if (enableLogging) console.log(op, "url:", url)
   const response = await fetch(url, {

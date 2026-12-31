@@ -30,15 +30,11 @@ export const b2ApiErrSchema = a.object({
 
 const log = true
 
-/**
- * api reference - https://www.backblaze.com/apidocs/b2-authorize-account
- */
 export async function b2ApiAuthorizeAccount(keyId: string, applicationKey: string): PromiseResult<B2AuthModel> {
   const op = "b2ApiAuthorizeAccount"
   if (enableLogging) console.log(">>>", op, "START")
   if (enableLogging) console.log(op, "keyId:", keyId)
   const credentials = "Basic " + btoa(`${keyId}:${applicationKey}`)
-  // "Basic " + Buffer.from(keyId + ":" + applicationKey).toString("base64"),
   const authResponse = await fetch("https://api.backblazeb2.com/b2api/v2/b2_authorize_account", {
     headers: {
       Authorization: credentials,
@@ -49,7 +45,6 @@ export async function b2ApiAuthorizeAccount(keyId: string, applicationKey: strin
   if (enableLogging) console.log(op, "response:", fetched)
 
   if (!authResponse.ok) {
-    // return createError(op, "api error", fetched)
     const schema = a.pipe(a.string(), a.parseJson(), b2ApiErrSchema)
     const parse = a.safeParse(schema, fetched)
     if (!parse.success) {
@@ -68,12 +63,10 @@ export async function b2ApiAuthorizeAccount(keyId: string, applicationKey: strin
     return createResultError(op, a.summarize(parsing.issues), fetched)
   }
   const data = parsing.output
-  // meta dates
   const now = dayjs()
   const expires = now.add(23, "hours").add(55, "minutes")
   const createdAt = now.toISOString()
   const expiresAt = expires.toISOString()
-  // result
   const auth: B2AuthModel = {
     apiUrl: data.apiUrl,
     authorizationToken: data.authorizationToken,

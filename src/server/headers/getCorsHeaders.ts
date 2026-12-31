@@ -8,7 +8,6 @@ const corsAllowedHeaders = ["Authorization", "If-Modified-Since", ...Object.valu
 export function getCorsHeaders(env: Env, request: Request): Headers {
   const headers = new Headers()
 
-  // Parse CORS allow origins (comma-separated), default to ["*"]
   const allowOrigins = parseAllowedOrigins(env.HEADER_CORS_ALLOW_ORIGIN)
 
   const requestOrigin = getOriginFromRequest(request)
@@ -19,7 +18,6 @@ export function getCorsHeaders(env: Env, request: Request): Headers {
     headers.set("Access-Control-Allow-Origin", "*")
   }
 
-  // Set max age if provided, default to 300 (5 minutes)
   const maxAge = env.HEADER_CORS_MAX_AGE || "300"
   headers.set("Access-Control-Max-Age", maxAge)
 
